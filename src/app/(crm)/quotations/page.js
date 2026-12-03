@@ -235,7 +235,7 @@ export default function QuotationsPage() {
           </button>
           <Link className={styles.newQuotationButton} href={"/quotation"}>
             <Plus size={18} />
-            New Booking
+            New Quotation
           </Link>
         </div>
       </div>

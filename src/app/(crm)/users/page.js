@@ -1,76 +1,110 @@
 "use client";
 
+import { Plus, UserCheck, UsersRound, UserX } from "lucide-react";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+
 import AddUserModal from "@/components/modals/AddUserModal";
-import UpdateUserModal from "@/components/modals/UpdateUserModal";
 import UserTable from "@/components/table/UserTable";
 import AdminApiServices from "@/services/api/Admin.api.services";
-import AddIcon from "@mui/icons-material/Add";
-import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
-import classes from "./page.module.css";
+import styles from "./page.module.css";
 
-function Page() {
-  const [modal, setModal] = useState(null);
+export default function UserManagementPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [userToUpdate, setUserToUpdate] = useState(null);
+  const [openModal, setOpenModal] = useState(false);
 
-  const onClose = () => {
-    setModal(null);
-  };
-
-  const fetchAllUsers = async () => {
+  const fetchUsers = async () => {
     try {
-      const data = await AdminApiServices.getAllUsers();
-      setUsers(data?.users);
+      setLoading(true);
+
+      const response = await AdminApiServices.getAllUsers();
+      setUsers(response?.users);
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      console.error("Fetch users error:", error);
+      toast.error(error?.response?.data?.message || "Unable to fetch users");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchAllUsers();
+    fetchUsers();
   }, []);
 
+  const activeUsers = users.filter((user) => user.isActive !== false).length;
+
+  const inactiveUsers = users.length - activeUsers;
+
+  const onClose = () => {
+    setOpenModal(false);
+  };
+
   return (
-    <main className={classes.container}>
-      {modal === "add_user" && (
-        <AddUserModal fetchAllUsers={fetchAllUsers} onClose={onClose} />
+    <div className={styles.page}>
+      {openModal && (
+        <AddUserModal onClose={onClose} fetchAllUsers={fetchUsers} />
       )}
-      {modal === "update_user" && (
-        <UpdateUserModal
-          currentUser={userToUpdate}
-          fetchAllUsers={fetchAllUsers}
-          onClose={onClose}
-        />
-      )}
-      <div className={classes.pageHeader}>
-        <div>
-          <h1 style={{ marginBottom: 0 }} className={classes.title}>
-            Users
-          </h1>
-          <p className={classes.subtitle}>Manage and track all Users</p>
+      <div className={styles.container}>
+        {/* Page Header */}
+        <div className={styles.pageHeader}>
+          <div>
+            <div className={styles.headingRow}>
+              <h1>User Management</h1>
+              <span className={styles.countBadge}>{users.length} Users</span>
+            </div>
+
+            <p>Manage, monitor and organize your team members.</p>
+          </div>
+
+          <div onClick={() => setOpenModal(true)} className={styles.addButton}>
+            <Plus size={17} />
+            Add New User
+          </div>
         </div>
 
-        <button
-          onClick={() => setModal("add_user")}
-          className={classes.newUserBtn}
-        >
-          <AddIcon />
-          <span>New User</span>
-        </button>
+        {/* Statistics */}
+        <div className={styles.statsGrid}>
+          <div className={styles.statCard}>
+            <div className={styles.statIcon}>
+              <UsersRound size={21} />
+            </div>
+
+            <div>
+              <span>Total Users</span>
+              <h2>{users.length}</h2>
+              <p>Registered team members</p>
+            </div>
+          </div>
+
+          <div className={styles.statCard}>
+            <div className={`${styles.statIcon} ${styles.activeIcon}`}>
+              <UserCheck size={21} />
+            </div>
+
+            <div>
+              <span>Active Users</span>
+              <h2>{activeUsers}</h2>
+              <p>Currently active accounts</p>
+            </div>
+          </div>
+
+          <div className={styles.statCard}>
+            <div className={`${styles.statIcon} ${styles.inactiveIcon}`}>
+              <UserX size={21} />
+            </div>
+
+            <div>
+              <span>Inactive Users</span>
+              <h2>{inactiveUsers}</h2>
+              <p>Currently inactive accounts</p>
+            </div>
+          </div>
+        </div>
+
+        {/* User Records */}
+        <UserTable users={users} loading={loading} fetchUsers={fetchUsers} />
       </div>
-      <UserTable
-        fetchAllUsers={fetchAllUsers}
-        users={users}
-        loading={loading}
-        setModal={setModal}
-        setUserToUpdate={setUserToUpdate}
-      />
-    </main>
+    </div>
   );
 }
-
-export default Page;

@@ -25,6 +25,17 @@
   text-align: center;
 }
 
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .tr:hover {
   background: #f9f9f9;
 }
@@ -37,37 +48,41 @@
   gap: 8px;
 }
 
-.editButton {
-  background: #0089ac;
-  border: none;
-  color: white;
-  padding: 8px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-.viewButton {
-  background: #969696;
-  border: none;
-  color: white;
-  padding: 8px;
-  border-radius: 6px;
-  cursor: pointer;
-}
+.editButton,
+.viewButton,
 .deleteBtn {
-  background: #ff4d4f;
   border: none;
   color: white;
   padding: 8px;
   border-radius: 6px;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.viewButton {
+  background: #0c1a3c;
 }
 
 .viewButton:hover {
-  background: #616161;
+  background: #1b315f;
 }
+
+.editButton {
+  background: #0089ac;
+  color: white;
+}
+
 .editButton:hover {
-  background: #00627a;
+  background: #006983;
 }
+
+.deleteBtn {
+  background: #dc5555;
+}
+
 .deleteBtn:hover {
-  background: #af0003;
+  background: #bd3030;
 }

@@ -18,6 +18,17 @@ export default {
 
     return data;
   },
+  createQuotation: async function (body) {
+    const { data } = await axios.post(
+      `${QUOTATION_URLs.createQuotation}`,
+      body,
+      {
+        withCredentials: true,
+      },
+    );
+
+    return data;
+  },
   updateQuotation: async function (id, body) {
     const { data } = await axios.get(
       `${QUOTATION_URLs.updateQuotation}/${id}`,

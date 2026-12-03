@@ -26,12 +26,15 @@ export const LOCATION_URLs = {
 };
 export const ADMIN_URLs = {
   createAdmin: `${BASEURL}/api/v1/admin/create`,
+  createUser: `${BASEURL}/api/v1/user/create`,
+  updateUser: `${BASEURL}/api/v1/user/update`,
   login: `${BASEURL}/api/v1/admin/login`,
   logout: `${BASEURL}/api/v1/logout`,
   getMyProfile: `${BASEURL}/api/v1/me`,
   getSalesEmployees: `${BASEURL}/api/v1/users?role=sales`,
   getAllUser: `${BASEURL}/api/v1/users`,
   loadUser: `${BASEURL}/api/v1/me`,
+  deleteUser: `${BASEURL}/api/v1/user/delete`,
 };
 export const LEAD_URLs = {
   createLead: `${BASEURL}/api/v1/lead`,
@@ -50,4 +53,10 @@ export const QUOTATION_URLs = {
   updateQuotation: `${BASEURL}/api/v1/quotation`,
   deleteQuotation: `${BASEURL}/api/v1/quotation`,
   downloadQuotation: `${BASEURL}/api/v1/quotation`,
+};
+export const DASHBOARD_URLs = {
+  getDashboardSummary: `${BASEURL}/api/v1/dashboard`,
+  getSalesOverview: `${BASEURL}/api/v1/dashboard/sales-overview`,
+  getMonthlyRevenue: `${BASEURL}/api/v1/dashboard/monthly-revenue`,
+  getLeadFunnel: `${BASEURL}/api/v1/dashboard/lead-funnel`,
 };

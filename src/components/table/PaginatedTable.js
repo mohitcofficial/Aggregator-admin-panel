@@ -1,10 +1,41 @@
-import React from "react";
 import classes from "./PaginatedTable.module.css";
-import { getDate } from "@/utils/convertDate";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import Link from "next/link";
+
+export const statusOptions = [
+  {
+    value: "new",
+    label: "New",
+    bgColor: "#edf2ff",
+    color: "#294b91",
+  },
+  {
+    value: "interested",
+    label: "Interested",
+    bgColor: "#fff4d9",
+    color: "#a66a00",
+  },
+  {
+    value: "not_interested",
+    label: "Not Interested",
+    bgColor: "#fff0ed",
+    color: "#c44536",
+  },
+  {
+    value: "unreachable",
+    label: "Unreachable",
+    bgColor: "#f0eff5",
+    color: "#625b75",
+  },
+  {
+    value: "converted",
+    label: "Converted",
+    bgColor: "#e6f5ec",
+    color: "#217346",
+  },
+];
 
 function PaginatedTable({ data, handleDelete }) {
   return (
@@ -29,7 +60,25 @@ function PaginatedTable({ data, handleDelete }) {
             <td className={classes.td}>{lead?.name}</td>
             <td className={classes.td}>{lead?.phoneNumber}</td>
             <td className={classes.td}>{lead?.email}</td>
-            <td className={classes.td}>{lead?.status}</td>
+            <td className={classes.td}>
+              {(() => {
+                const status = statusOptions.find(
+                  (item) => item.value === lead?.status,
+                );
+
+                return (
+                  <span
+                    className={classes.statusBadge}
+                    style={{
+                      backgroundColor: status?.bgColor || "#f1f1f1",
+                      color: status?.color || "#555",
+                    }}
+                  >
+                    {status?.label || lead?.status || "-"}
+                  </span>
+                );
+              })()}
+            </td>
             <td className={classes.td}>{lead?.location}</td>
             <td className={classes.td}>{lead?.followUps?.length}</td>
             <td className={classes.td}>{lead?.assignedTo?.name || "-"}</td>
@@ -49,9 +98,14 @@ function PaginatedTable({ data, handleDelete }) {
                   <VisibilityIcon sx={{ fontSize: 20 }} />
                 </button>
               </Link>
-              <button className={classes.editButton} onClick={() => {}}>
+              {/* <button
+                className={classes.editButton}
+                onClick={() => {
+                  setCurrentLead(lead);
+                }}
+              >
                 <EditIcon sx={{ fontSize: 20 }} />
-              </button>
+              </button> */}
               <button
                 className={classes.deleteBtn}
                 onClick={() => handleDelete(lead?._id)}

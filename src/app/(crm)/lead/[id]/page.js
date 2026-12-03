@@ -29,6 +29,7 @@ import { useCallback, useEffect, useState } from "react";
 import CustomLayout from "@/components/CustomLayout";
 import styles from "./page.module.css";
 import LeadApiServices from "@/services/api/Lead.api.services";
+import UpdateLeadModal from "@/components/modals/UpdateLeadModal";
 
 const statusLabels = {
   new: "New",
@@ -117,6 +118,7 @@ const LeadDetails = () => {
   const [followUpDate, setFollowUpDate] = useState("");
   const [followUpNote, setFollowUpNote] = useState("");
   const [followUpSubmitting, setFollowUpSubmitting] = useState(false);
+  const [showEditLeadModal, setShowEditLeadModal] = useState(false);
 
   const openCreateFollowUp = () => {
     setEditingFollowUp(null);
@@ -282,13 +284,20 @@ const LeadDetails = () => {
   };
 
   const handleEditLead = () => {
-    router.push(`/lead/${lead._id}/edit`);
+    setShowEditLeadModal(true);
   };
 
   const phone = (lead.phoneNumber || "").replace(/\D/g, "");
 
   return (
     <div className={styles.container}>
+      {showEditLeadModal && (
+        <UpdateLeadModal
+          currentLead={lead}
+          fetchLead={fetchLead}
+          onClose={() => setShowEditLeadModal(false)}
+        />
+      )}
       {/* Page Header */}
       <div className={styles.pageHeader}>
         <div className={styles.headerLeft}>

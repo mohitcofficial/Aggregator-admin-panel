@@ -13,7 +13,6 @@ function page() {
   return (
     <div className={classes.container}>
       <div className={classes.marginContainer}>
-        <HeadingContainer heading={"Leads"} />
         <LeadContainer />
       </div>
     </div>
