@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Clock,
   Edit,
+  Edit2,
   ExternalLink,
   FileText,
   History,
@@ -26,10 +27,14 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import CustomLayout from "@/components/CustomLayout";
-import styles from "./page.module.css";
-import LeadApiServices from "@/services/api/Lead.api.services";
 import UpdateLeadModal from "@/components/modals/UpdateLeadModal";
+import LeadApiServices from "@/services/api/Lead.api.services";
+
+import styles from "./page.module.css";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
+import toast from "react-hot-toast";
+import UpdateLeadDateModal from "@/components/modals/UpdateLeadDateModal";
 
 const statusLabels = {
   new: "New",
@@ -115,10 +120,11 @@ const LeadDetails = () => {
 
   const [showFollowUpModal, setShowFollowUpModal] = useState(false);
   const [editingFollowUp, setEditingFollowUp] = useState(null);
-  const [followUpDate, setFollowUpDate] = useState("");
+  const [followUpDate, setFollowUpDate] = useState(null);
   const [followUpNote, setFollowUpNote] = useState("");
   const [followUpSubmitting, setFollowUpSubmitting] = useState(false);
   const [showEditLeadModal, setShowEditLeadModal] = useState(false);
+  const [showUpdateLeadDateModal, setShowUpdateLeadDateModal] = useState(false);
 
   const openCreateFollowUp = () => {
     setEditingFollowUp(null);
@@ -146,7 +152,7 @@ const LeadDetails = () => {
     e.preventDefault();
 
     if (!followUpDate || !followUpNote.trim()) {
-      alert("Please enter follow-up date and notes.");
+      toast.error("Please enter follow-up date and notes.");
       return;
     }
 
@@ -174,9 +180,10 @@ const LeadDetails = () => {
       setFollowUpNote("");
 
       await fetchLead();
+      toast.success("Follow Up Added Successfully !");
     } catch (error) {
-      console.error(error);
-      alert(
+      // console.error(error);
+      toast.error(
         error?.response?.data?.message ||
           error.message ||
           "Unable to save follow-up",
@@ -198,7 +205,7 @@ const LeadDetails = () => {
       await fetchLead();
     } catch (error) {
       console.error(error);
-      alert(
+      toast.error(
         error?.response?.data?.message ||
           error.message ||
           "Unable to delete follow-up",
@@ -296,6 +303,13 @@ const LeadDetails = () => {
           currentLead={lead}
           fetchLead={fetchLead}
           onClose={() => setShowEditLeadModal(false)}
+        />
+      )}
+      {showUpdateLeadDateModal && (
+        <UpdateLeadDateModal
+          lead={lead}
+          fetchLead={fetchLead}
+          onClose={() => setShowUpdateLeadDateModal(false)}
         />
       )}
       {/* Page Header */}
@@ -461,6 +475,12 @@ const LeadDetails = () => {
               <label>Created On</label>
               <strong>{formatDate(lead.createdAt)}</strong>
             </div>
+            <span
+              onClick={() => setShowUpdateLeadDateModal(true)}
+              className={styles.editButton}
+            >
+              <Edit2 size={20} />
+            </span>
           </div>
         </div>
       </section>
@@ -536,11 +556,15 @@ const LeadDetails = () => {
               <div className={styles.modalBody}>
                 <div className={styles.formGroup}>
                   <label>Follow-up Date & Time *</label>
-                  <input
-                    type="datetime-local"
-                    value={followUpDate}
-                    onChange={(e) => setFollowUpDate(e.target.value)}
-                    required
+
+                  <DatePicker
+                    selected={followUpDate}
+                    onChange={(date) => setFollowUpDate(date)}
+                    showTimeSelect
+                    timeIntervals={15}
+                    dateFormat="dd/MM/yyyy h:mm aa"
+                    className={styles.dateInput}
+                    wrapperClassName={styles.datePickerWrapper}
                   />
                 </div>
 

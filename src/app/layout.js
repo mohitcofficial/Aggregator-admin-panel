@@ -34,7 +34,13 @@ export default async function RootLayout({ children }) {
           backgroundColor: "#EEEDF1",
         }}
       >
-        <Toaster position="bottom-center" reverseOrder={false} />
+        <Toaster
+          position="bottom-center"
+          reverseOrder={false}
+          containerStyle={{
+            zIndex: 999999,
+          }}
+        />
         <NextTopLoader showSpinner={false} />
         <AuthProvider>{children}</AuthProvider>
       </body>

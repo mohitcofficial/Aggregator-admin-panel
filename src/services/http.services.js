@@ -46,6 +46,7 @@ export const LEAD_URLs = {
   updateFollowUp: `${BASEURL}/api/v1/lead`,
   deleteFollowUp: `${BASEURL}/api/v1/lead`,
   getAllLeadActivities: `${BASEURL}/api/v1/activities`,
+  updateLeadDate: `${BASEURL}/api/v1/lead/created-at`,
 };
 export const QUOTATION_URLs = {
   createQuotation: `${BASEURL}/api/v1/quotation`,

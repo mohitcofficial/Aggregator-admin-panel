@@ -79,4 +79,14 @@ export default {
     });
     return data;
   },
+  updateLeadDate: async function (leadId, body) {
+    const { data } = await axios.put(
+      `${LEAD_URLs.updateLeadDate}/${leadId}`,
+      body,
+      {
+        withCredentials: true,
+      },
+    );
+    return data;
+  },
 };
