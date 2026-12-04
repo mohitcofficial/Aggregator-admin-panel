@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronDown,
   IndianRupee,
+  MessageCircle,
   RefreshCw,
   Target,
   TrendingUp,
@@ -103,6 +104,7 @@ const mergeWeeklyData = (weeks = []) => {
 
 export default function SalesDashboard() {
   const [employeeId, setEmployeeId] = useState("all");
+  const [allEmployees, setAllEmployees] = useState([]);
   const [revenueYear, setRevenueYear] = useState(String(today.getFullYear()));
 
   const [dateRange, setDateRange] = useState(initialDateRange);
@@ -150,6 +152,10 @@ export default function SalesDashboard() {
       const overviewData = unwrapResponse(overviewResponse);
 
       setSummary(summaryData);
+
+      if (employeeId === "all") {
+        setAllEmployees(getArray(summaryData?.employeePerformance));
+      }
 
       // Supports either a direct array or a wrapped array.
       setLeadFunnel([
@@ -206,20 +212,16 @@ export default function SalesDashboard() {
     }));
   }, [summary]);
 
-  const employees = useMemo(() => {
-    return getArray(summary?.employeePerformance);
-  }, [summary]);
+  const employees = allEmployees;
 
   const selectedEmployee = employees.find(
-    (employee) => employee.employeeId === employeeId,
+    (employee) => String(employee.employeeId) === String(employeeId),
   );
 
   const weeklyData = useMemo(
     () => mergeWeeklyData(salesOverview?.weeks),
     [salesOverview],
   );
-
-  const revenue = getCurrentValue(salesOverview?.summary?.revenue);
 
   const cards = [
     {
@@ -237,18 +239,18 @@ export default function SalesDashboard() {
       tone: "green",
     },
     {
-      label: "Revenue",
-      value: formatINR(revenue),
-      comparison: salesOverview?.summary?.revenue,
-      icon: IndianRupee,
-      tone: "orange",
-    },
-    {
       label: "Conversion Rate",
       value: `${getCurrentValue(kpis.conversionRate).toFixed(1)}%`,
       comparison: kpis.conversionRate,
       icon: TrendingUp,
       tone: "blue",
+    },
+    {
+      label: "Avg Followups",
+      value: getCurrentValue(kpis.avgFollowups).toLocaleString("en-IN"),
+      comparison: kpis.avgFollowups,
+      icon: MessageCircle,
+      tone: "orange",
     },
     {
       label: "Profit",
@@ -261,14 +263,6 @@ export default function SalesDashboard() {
 
   const handleApplyDateRange = () => {
     setAppliedDateRange(dateRange);
-    setShowDatePicker(false);
-  };
-
-  const handleResetFilters = () => {
-    setDateRange(initialDateRange);
-    setAppliedDateRange(initialDateRange);
-    setEmployeeId("all");
-    setRevenueYear(String(today.getFullYear()));
     setShowDatePicker(false);
   };
 

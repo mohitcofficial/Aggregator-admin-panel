@@ -58,8 +58,6 @@ export default function SalesCharts({
   };
   const activeMetric = metricConfig[metric];
 
-  console.log(weeklyData);
-
   return (
     <div className={styles.chartGrid}>
       <section className={`${styles.panel} ${styles.salesPanel}`}>

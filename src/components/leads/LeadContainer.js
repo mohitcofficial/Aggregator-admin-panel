@@ -228,7 +228,9 @@ function LeadContainer() {
 
           <div>
             <span>Sales Employees</span>
-            <h3>{employees.length}</h3>
+            <h3>
+              {employees.filter((employee) => employee.role === "sales").length}
+            </h3>
             <p>Available sales team members</p>
           </div>
         </div>

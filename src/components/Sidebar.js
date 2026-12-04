@@ -18,6 +18,7 @@ import PeopleIcon from "@mui/icons-material/People";
 import RequestQuoteIcon from "@mui/icons-material/RequestQuote";
 
 import FaviconImage from "../../public/images/FaviconImage.png";
+import { Activity } from "lucide-react";
 
 const NAV_ITEMS = [
   {
@@ -54,6 +55,11 @@ const NAV_ITEMS = [
     label: "Quotations",
     href: "/quotations",
     icon: RequestQuoteIcon,
+  },
+  {
+    label: "Activities",
+    href: "/activities",
+    icon: Activity,
   },
 ];
 

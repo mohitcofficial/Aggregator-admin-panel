@@ -588,7 +588,7 @@
 }
 .employeeDetail {
   padding: 18px;
-  margin-top: 18px;
+  margin: 18px 0;
   background: white;
   border: 1px solid #e7ebf2;
   border-radius: 12px;

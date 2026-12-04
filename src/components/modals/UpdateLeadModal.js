@@ -56,7 +56,9 @@ const getInitialFormData = (lead) => ({
       : lead?.assignedTo || "",
   profit: lead?.profit ?? 0,
   convertedAt: lead?.convertedAt
-    ? new Date(lead.convertedAt).toISOString().slice(0, 10)
+    ? new Date(lead.convertedAt).toLocaleDateString("en-CA", {
+        timeZone: "Asia/Kolkata",
+      })
     : "",
   remark: lead?.remark || "",
 });

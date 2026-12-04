@@ -61,4 +61,22 @@ export default {
     );
     return data;
   },
+
+  getAllLeadActivities: async function (
+    page = 1,
+    limit = 25,
+    search = "",
+    activityType = "",
+  ) {
+    const { data } = await axios.get(`${LEAD_URLs.getAllLeadActivities}`, {
+      params: {
+        page,
+        limit,
+        search,
+        activityType,
+      },
+      withCredentials: true,
+    });
+    return data;
+  },
 };

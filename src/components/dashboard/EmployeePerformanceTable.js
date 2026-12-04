@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpDown, Search, ArrowUpRight } from "lucide-react";
 import styles from "./dashboard.module.css";
 import { roleMap } from "@/data/Maps";
+import Link from "next/link";
 
 const currency = (value) =>
   new Intl.NumberFormat("en-IN", {
@@ -147,9 +148,11 @@ export default function EmployeePerformanceTable({ employees }) {
         <span>
           Showing {rows.length} of {employees.length} employees
         </span>
-        <span>
-          View employee details <ArrowUpRight size={14} />
-        </span>
+        <Link href={"/users"} style={{ textDecoration: "none" }}>
+          <span>
+            View employee details <ArrowUpRight size={14} />
+          </span>
+        </Link>
       </div>
     </section>
   );
