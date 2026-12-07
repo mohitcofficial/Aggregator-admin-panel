@@ -21,7 +21,7 @@
 .td {
   padding: 10px;
   font-size: 12px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #e6e5e5;
   text-align: center;
 }
 
@@ -36,8 +36,12 @@
   white-space: nowrap;
 }
 
-.tr:hover {
-  background: #f9f9f9;
+.tr {
+  background: #f3f3f3;
+}
+
+.newLead {
+  background-color: #fff;
 }
 
 .flex {
