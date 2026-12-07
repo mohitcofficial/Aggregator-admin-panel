@@ -61,7 +61,12 @@ export default {
     );
     return data;
   },
-
+  assignSelf: async function (leadId) {
+    const { data } = await axios.get(`${LEAD_URLs.assignSelf}/${leadId}`, {
+      withCredentials: true,
+    });
+    return data;
+  },
   getAllLeadActivities: async function (
     page = 1,
     limit = 25,

@@ -338,7 +338,9 @@ export default function UpdateLeadModal({ currentLead, onClose, fetchLead }) {
                     value={formData.assignedTo}
                     onChange={handleChange}
                   >
-                    <option value="">Unassigned</option>
+                    {!currentLead.assignedTo && (
+                      <option value="">Unassigned</option>
+                    )}
                     {users
                       .filter((user) => user.isActive !== false)
                       .map((user) => (
