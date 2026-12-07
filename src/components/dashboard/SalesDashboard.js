@@ -284,10 +284,10 @@ export default function SalesDashboard() {
         : "danger";
 
   const performanceMessage = isTargetAchieved
-    ? "Congratulations! You have achieved your monthly target."
+    ? "Congratulations! We have achieved our monthly target."
     : isBehindTarget
-      ? "You are falling behind your monthly target."
-      : "Great progress! You are currently on track to achieve your target.";
+      ? "We are falling behind our monthly target."
+      : "Great progress! We are currently on track to achieve our target.";
 
   const employeeRows = useMemo(() => {
     return getArray(summary?.employeePerformance).map((employee) => ({
@@ -364,7 +364,7 @@ export default function SalesDashboard() {
             <p className={styles.eyebrow}>PERFORMANCE CENTER</p>
             <h1>Sales Dashboard</h1>
             <p className={styles.subtitle}>
-              Track your sales performance and growth.
+              Track Virtualxcel&apos;s sales performance and growth.
             </p>
           </div>
 
@@ -496,7 +496,9 @@ export default function SalesDashboard() {
                     })}
                     )
                   </h2>
-                  <p>Your target progress and monthly achievements</p>
+                  <p>
+                    Virtualxcel&apos;s target progress and monthly achievements
+                  </p>
                 </div>
               </div>
 
@@ -636,10 +638,10 @@ export default function SalesDashboard() {
 
                 <p>
                   {isTargetAchieved
-                    ? `You have exceeded your monthly target by ₹${(currentMonthRevenue - monthlyTarget).toLocaleString("en-IN")}. Keep up the excellent work!`
+                    ? `We have exceeded our monthly target by ₹${(currentMonthRevenue - monthlyTarget).toLocaleString("en-IN")}. Keep up the excellent work!`
                     : isBehindTarget
-                      ? `You are ₹${Math.ceil(expectedRevenue - currentMonthRevenue).toLocaleString("en-IN")} behind the expected pace. You need to generate approximately ₹${Math.ceil(dailyRequired).toLocaleString("en-IN")} per day over the remaining ${daysLeft} days to reach your target.`
-                      : `You need ₹${Math.ceil(dailyRequired).toLocaleString("en-IN")} per day to complete your remaining target. Keep maintaining your current momentum!`}
+                      ? `You are ₹${Math.ceil(expectedRevenue - currentMonthRevenue).toLocaleString("en-IN")} behind the expected pace. You need to generate approximately ₹${Math.ceil(dailyRequired).toLocaleString("en-IN")} per day over the remaining ${daysLeft} days to reach our target.`
+                      : `You need ₹${Math.ceil(dailyRequired).toLocaleString("en-IN")} per day to complete your remaining target. Keep maintaining the current momentum!`}
                 </p>
               </div>
             </div>
