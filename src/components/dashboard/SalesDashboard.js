@@ -228,13 +228,21 @@ export default function SalesDashboard() {
   const currentKpis = currentMonthSummary?.kpis ?? {};
 
   // Current month target calculations
+  // const monthlyTarget =
+  //   employeeId === "all"
+  //     ? overAllTarget
+  //     : (allEmployees || []).reduce(
+  //         (total, employee) => total + (Number(employee.target) || 0),
+  //         0,
+  //       );
+
   const monthlyTarget =
     employeeId === "all"
       ? overAllTarget
-      : (allEmployees || []).reduce(
-          (total, employee) => total + (Number(employee.target) || 0),
-          0,
-        );
+      : Number(
+          allEmployees?.find((employee) => employee.employeeId === employeeId)
+            ?.target,
+        ) || 0;
 
   const currentMonthRevenue = Math.max(
     0,
