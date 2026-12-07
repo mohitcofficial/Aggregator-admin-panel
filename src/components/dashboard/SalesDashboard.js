@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getDate } from "@/utils/convertDate";
 import { CalendarMonth, Close } from "@mui/icons-material";
 import {
+  AlertTriangle,
   BriefcaseBusiness,
+  CalendarDays,
   CheckCircle2,
   ChevronDown,
   IndianRupee,
@@ -42,6 +44,8 @@ const initialDateRange = [
     key: "selection",
   },
 ];
+
+const overAllTarget = 600000;
 
 // Handles API responses shaped as { success: true, data: {...} }
 // as well as responses where the payload is returned directly.
@@ -102,6 +106,15 @@ const mergeWeeklyData = (weeks = []) => {
   }));
 };
 
+const getCurrentMonthStartDate = () => {
+  const today = new Date();
+
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(
+    2,
+    "0",
+  )}-01`;
+};
+
 export default function SalesDashboard() {
   const [employeeId, setEmployeeId] = useState("all");
   const [allEmployees, setAllEmployees] = useState([]);
@@ -113,6 +126,7 @@ export default function SalesDashboard() {
   const [showDatePicker, setShowDatePicker] = useState(false);
 
   const [summary, setSummary] = useState(null);
+  const [currentMonthSummary, setCurrentMonthSummary] = useState(null);
   const [leadFunnel, setLeadFunnel] = useState([]);
   const [monthlyData, setMonthlyData] = useState([]);
   const [salesOverview, setSalesOverview] = useState(null);
@@ -129,6 +143,7 @@ export default function SalesDashboard() {
 
       const [
         summaryResponse,
+        currentMonthSummary,
         funnelResponse,
         monthlyResponse,
         overviewResponse,
@@ -136,6 +151,12 @@ export default function SalesDashboard() {
         DashboardApiServices.getDashboardSummary(
           startDate,
           endDate,
+          employeeId,
+        ),
+
+        DashboardApiServices.getDashboardSummary(
+          getCurrentMonthStartDate(),
+          new Date().toISOString().split("T")[0],
           employeeId,
         ),
 
@@ -147,11 +168,13 @@ export default function SalesDashboard() {
       ]);
 
       const summaryData = unwrapResponse(summaryResponse);
+      const currentMonthData = unwrapResponse(currentMonthSummary);
       const funnelData = unwrapResponse(funnelResponse);
       const monthlyRevenueData = unwrapResponse(monthlyResponse);
       const overviewData = unwrapResponse(overviewResponse);
 
       setSummary(summaryData);
+      setCurrentMonthSummary(currentMonthData);
 
       if (employeeId === "all") {
         setAllEmployees(getArray(summaryData?.employeePerformance));
@@ -202,6 +225,69 @@ export default function SalesDashboard() {
   }, [fetchDashboardData]);
 
   const kpis = summary?.kpis ?? {};
+  const currentKpis = currentMonthSummary?.kpis ?? {};
+
+  // Current month target calculations
+  const monthlyTarget =
+    employeeId === "all"
+      ? overAllTarget
+      : (allEmployees || []).reduce(
+          (total, employee) => total + (Number(employee.target) || 0),
+          0,
+        );
+
+  const currentMonthRevenue = Math.max(
+    0,
+    Number(getCurrentValue(currentKpis.totalProfit?.current)) || 0,
+  );
+
+  const daysInMonth = new Date(
+    today.getFullYear(),
+    today.getMonth() + 1,
+    0,
+  ).getDate();
+
+  const daysElapsed = today.getDate();
+  const daysLeft = daysInMonth - daysElapsed;
+
+  // Target achievement
+  const targetAchievement =
+    monthlyTarget > 0 ? (currentMonthRevenue / monthlyTarget) * 100 : 0;
+
+  const progressPercentage = Math.min(targetAchievement, 100);
+
+  const remainingTarget = Math.max(monthlyTarget - currentMonthRevenue, 0);
+
+  // Expected achievement based on elapsed days
+  const expectedRevenue = monthlyTarget * (daysElapsed / daysInMonth);
+
+  const isBehindTarget =
+    monthlyTarget > 0 && currentMonthRevenue < expectedRevenue;
+
+  const isTargetAchieved =
+    monthlyTarget > 0 && currentMonthRevenue >= monthlyTarget;
+
+  // Daily revenue required to achieve target
+  const dailyRequired =
+    daysLeft > 0 ? remainingTarget / daysLeft : remainingTarget;
+
+  // Projected month-end revenue based on current daily average
+  const projectedRevenue =
+    daysElapsed > 0 ? (currentMonthRevenue / daysElapsed) * daysInMonth : 0;
+
+  const targetStatus = isTargetAchieved
+    ? "achieved"
+    : targetAchievement >= 80
+      ? "good"
+      : targetAchievement >= 50
+        ? "warning"
+        : "danger";
+
+  const performanceMessage = isTargetAchieved
+    ? "Congratulations! You have achieved your monthly target."
+    : isBehindTarget
+      ? "You are falling behind your monthly target."
+      : "Great progress! You are currently on track to achieve your target.";
 
   const employeeRows = useMemo(() => {
     return getArray(summary?.employeePerformance).map((employee) => ({
@@ -396,6 +482,182 @@ export default function SalesDashboard() {
             </article>
           ))}
         </div>
+
+        <section className={styles.monthlyPerformance}>
+          <div className={styles.performanceHeader}>
+            <div className={styles.sectionHeading}>
+              <div>
+                <span className={styles.headingAccent} />
+                <div>
+                  <h2>
+                    This Month Performance (
+                    {today.toLocaleString("en-IN", {
+                      month: "long",
+                    })}
+                    )
+                  </h2>
+                  <p>Your target progress and monthly achievements</p>
+                </div>
+              </div>
+
+              <span className={`${styles.statusBadge} ${styles[targetStatus]}`}>
+                {isTargetAchieved ? (
+                  <CheckCircle2 size={14} />
+                ) : isBehindTarget ? (
+                  <AlertTriangle size={14} />
+                ) : (
+                  <TrendingUp size={14} />
+                )}
+                {isTargetAchieved
+                  ? "Target Achieved"
+                  : isBehindTarget
+                    ? "Needs Attention"
+                    : "On Track"}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.performanceMain}>
+            {/* Target and achievement */}
+            <div className={styles.targetOverview}>
+              <div className={styles.targetIcon}>
+                <Target size={30} />
+              </div>
+
+              <div className={styles.targetInfo}>
+                <span>Monthly Revenue Target</span>
+                <h3>
+                  {monthlyTarget.toLocaleString("en-IN", {
+                    style: "currency",
+                    currency: "INR",
+                    maximumFractionDigits: 0,
+                  })}
+                </h3>
+                <small>
+                  {new Date().toLocaleDateString("en-IN", {
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </small>
+              </div>
+            </div>
+
+            <div className={styles.achievementOverview}>
+              <span>Revenue Generated</span>
+              <h3>
+                {currentMonthRevenue.toLocaleString("en-IN", {
+                  style: "currency",
+                  currency: "INR",
+                  maximumFractionDigits: 0,
+                })}
+              </h3>
+              <span className={styles.achievementLabel}>
+                {targetAchievement.toFixed(1)}% of target achieved
+              </span>
+            </div>
+
+            <div className={styles.daysOverview}>
+              <div className={styles.daysIcon}>
+                <CalendarDays size={21} />
+              </div>
+              <div>
+                <strong>{daysLeft}</strong>
+                <span>Days remaining</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Progress bar */}
+          <div className={styles.targetProgress}>
+            <div className={styles.progressHeading}>
+              <span>Target Progress</span>
+              <strong>{targetAchievement.toFixed(1)}%</strong>
+            </div>
+
+            <div className={styles.progressTrack}>
+              <div
+                className={`${styles.progressFill} ${styles[targetStatus]}`}
+                style={{ width: `${progressPercentage}%` }}
+              />
+            </div>
+
+            <div className={styles.progressLabels}>
+              <span>
+                Achieved: ₹{currentMonthRevenue.toLocaleString("en-IN")}
+              </span>
+              <span>Remaining: ₹{remainingTarget.toLocaleString("en-IN")}</span>
+            </div>
+          </div>
+
+          {/* Performance statistics */}
+          <div className={styles.performanceStats}>
+            <div className={styles.performanceStat}>
+              <span>Expected revenue by today</span>
+              <strong>
+                ₹{Math.round(expectedRevenue).toLocaleString("en-IN")}
+              </strong>
+              <small>Based on monthly target and elapsed days</small>
+            </div>
+
+            <div className={styles.performanceStat}>
+              <span>Required daily revenue</span>
+              <strong>
+                ₹{Math.ceil(dailyRequired).toLocaleString("en-IN")}
+              </strong>
+              <small>To achieve the remaining target</small>
+            </div>
+
+            <div className={styles.performanceStat}>
+              <span>Projected month-end revenue</span>
+              <strong>
+                ₹{Math.round(projectedRevenue).toLocaleString("en-IN")}
+              </strong>
+              <small>Based on current daily average</small>
+            </div>
+          </div>
+
+          {/* Performance warning / success */}
+          {monthlyTarget > 0 ? (
+            <div
+              className={`${styles.performanceAlert} ${styles[targetStatus]}`}
+            >
+              <div className={styles.alertIcon}>
+                {isTargetAchieved ? (
+                  <CheckCircle2 size={21} />
+                ) : isBehindTarget ? (
+                  <AlertTriangle size={21} />
+                ) : (
+                  <TrendingUp size={21} />
+                )}
+              </div>
+
+              <div className={styles.alertContent}>
+                <strong>{performanceMessage}</strong>
+
+                <p>
+                  {isTargetAchieved
+                    ? `You have exceeded your monthly target by ₹${(currentMonthRevenue - monthlyTarget).toLocaleString("en-IN")}. Keep up the excellent work!`
+                    : isBehindTarget
+                      ? `You are ₹${Math.ceil(expectedRevenue - currentMonthRevenue).toLocaleString("en-IN")} behind the expected pace. You need to generate approximately ₹${Math.ceil(dailyRequired).toLocaleString("en-IN")} per day over the remaining ${daysLeft} days to reach your target.`
+                      : `You need ₹${Math.ceil(dailyRequired).toLocaleString("en-IN")} per day to complete your remaining target. Keep maintaining your current momentum!`}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className={`${styles.performanceAlert} ${styles.warning}`}>
+              <div className={styles.alertIcon}>
+                <AlertTriangle size={21} />
+              </div>
+              <div className={styles.alertContent}>
+                <strong>Monthly target not configured</strong>
+                <p>
+                  Please contact your administrator to assign a monthly revenue
+                  target.
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
 
         {/* EMPLOYEE PERFORMANCE */}
         {employeeId === "all" ? (
