@@ -707,18 +707,18 @@
   white-space: nowrap;
 }
 
-.statusBadge.good,
-.statusBadge.achieved {
+.good,
+.achieved {
   color: #159b60;
   background: #e9f8f0;
 }
 
-.statusBadge.warning {
+.warning {
   color: #d58b08;
   background: #fff5dc;
 }
 
-.statusBadge.danger {
+.danger {
   color: #dc4141;
   background: #fff0f0;
 }
