@@ -310,10 +310,10 @@ export default function SalesDashboard() {
     monthlyTarget <= 0
       ? "Monthly target not configured."
       : isTargetAchieved
-        ? "Congratulations! You have achieved your monthly target."
+        ? `Congratulations! ${employeeId === "all" ? "We have" : "Employee has"} achieved ${employeeId === "all" ? "pir" : "his/her"} monthly target.`
         : isBehindTarget
-          ? "You are falling behind your expected sales pace."
-          : "Great progress! You are ahead of your expected sales pace.";
+          ? `${employeeId === "all" ? "We are" : "Employee is"} falling behind ${employeeId === "all" ? "our" : "his/her"} expected sales pace.`
+          : `Great progress! ${employeeId === "all" ? "We are" : "Employee is"} ahead of ${employeeId === "all" ? "our" : "his/her"} expected sales pace.`;
 
   const employeeRows = useMemo(() => {
     return getArray(summary?.employeePerformance).map((employee) => ({
@@ -675,7 +675,7 @@ export default function SalesDashboard() {
                         )} per day over the remaining ${daysLeft} days.`
                       : `${employeeId === "all" ? "We are" : "Employee is"} ${formatINR(
                           revenueDifference,
-                        )} ahead of your expected pace. Keep maintaining your momentum!`}
+                        )} ahead of ${employeeId === "all" ? "our" : "his/her"} expected pace. Keep maintaining the momentum!`}
                 </p>
               </div>
             </div>
