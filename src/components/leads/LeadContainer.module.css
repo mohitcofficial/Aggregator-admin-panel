@@ -139,6 +139,7 @@
   border: 1px solid #e9edef;
   border-radius: 11px;
   padding: 19px;
+  overflow: auto;
 }
 
 .filterHeader,
