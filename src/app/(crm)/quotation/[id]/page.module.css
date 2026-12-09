@@ -61,8 +61,8 @@
 .printButton {
   border: 1px solid #e3e7ef;
   border-radius: 9px;
-  background: #fff;
-  color: var(--primary-color);
+  color: #fff;
+  background-color: var(--primary-color);
   display: flex;
   align-items: center;
   justify-content: center;
