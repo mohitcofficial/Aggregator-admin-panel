@@ -16,7 +16,7 @@ function EditQuotationModal({ quotation, setShowEditModal, fetchQuotation }) {
       : "",
     notes: quotation.notes || "",
     terms: quotation.terms || "",
-    summaryVisibility: quotation.summaryVisibility || true,
+    summaryVisibility: quotation.summaryVisibility,
   });
 
   const handleItemChange = (index, field, value) => {
